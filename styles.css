@@ -643,6 +643,186 @@ a {
   line-height: 1.9;
 }
 
+.pageLogin {
+  background:
+    radial-gradient(circle at 50% 34%, rgba(53, 165, 255, 0.26), transparent 40%),
+    linear-gradient(160deg, #010a1a, #041c42 52%, #010307);
+}
+
+.loginShell {
+  align-content: center;
+  justify-items: center;
+  gap: clamp(24px, 5vh, 44px);
+}
+
+.loginForm {
+  display: grid;
+  width: min(420px, 100%);
+  gap: 16px;
+  border: 1px solid rgba(141, 224, 255, 0.22);
+  border-radius: 12px;
+  padding: clamp(22px, 4vw, 32px);
+  background: rgba(4, 16, 40, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 60px rgba(0, 0, 0, 0.4),
+    0 0 36px rgba(76, 184, 255, 0.1);
+  backdrop-filter: blur(18px);
+}
+
+.loginField {
+  display: grid;
+  gap: 8px;
+  color: rgba(176, 211, 238, 0.78);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.loginField input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid rgba(131, 210, 255, 0.2);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: rgba(246, 248, 255, 0.94);
+  background: rgba(255, 255, 255, 0.04);
+  outline: none;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.loginField input::placeholder {
+  color: rgba(176, 211, 238, 0.38);
+}
+
+.loginField input:focus {
+  border-color: rgba(141, 224, 255, 0.62);
+  box-shadow: 0 0 0 3px rgba(91, 208, 255, 0.14);
+}
+
+.loginMessage {
+  min-height: 1.4em;
+  margin: 0;
+  color: rgba(141, 224, 255, 0.88);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.loginMessage.is-error {
+  color: #ff9b9b;
+}
+
+.loginSubmit {
+  min-height: 44px;
+  border: 1px solid rgba(141, 224, 255, 0.42);
+  border-radius: 8px;
+  color: rgba(4, 16, 40, 0.96);
+  background: linear-gradient(90deg, #6fe4ff, #45b8ff);
+  box-shadow: 0 0 24px rgba(91, 208, 255, 0.24);
+  font-weight: 850;
+  cursor: pointer;
+  transition: filter 180ms ease, opacity 180ms ease;
+}
+
+.loginSubmit:hover {
+  filter: brightness(1.08);
+}
+
+.loginSubmit:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.uploadPanel {
+  display: grid;
+  width: min(560px, 100%);
+  justify-items: center;
+  gap: 20px;
+}
+
+.uploadPanel[hidden],
+.loginForm[hidden],
+.pageHeader[hidden] {
+  display: none;
+}
+
+.uploadPanel .pageHeader {
+  justify-items: center;
+  text-align: center;
+}
+
+.uploadPanel .pageHeader h1 {
+  font-size: clamp(2rem, 5vw, 3.4rem);
+}
+
+.appForm {
+  width: min(480px, 100%);
+}
+
+.appList {
+  display: grid;
+  width: min(480px, 100%);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.appList li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid rgba(131, 210, 255, 0.16);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(176, 211, 238, 0.7);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.resourceItem {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.appList strong {
+  color: rgba(246, 248, 255, 0.94);
+  font-size: 0.92rem;
+}
+
+.appList a {
+  justify-self: start;
+  color: #6fe4ff;
+  font-size: 0.8rem;
+  text-decoration: underline;
+}
+
+.resourceDelete {
+  flex: 0 0 auto;
+  align-self: center;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 99, 87, 0.34);
+  border-radius: 999px;
+  padding: 3px 12px;
+  color: #ff9c8f;
+  background: rgba(255, 99, 87, 0.08);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 180ms ease, opacity 180ms ease;
+}
+
+.resourceDelete:hover {
+  filter: brightness(1.12);
+}
+
+.resourceDelete:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
 .pageVisual {
   width: min(360px, 56vw);
   aspect-ratio: 1;
@@ -651,8 +831,8 @@ a {
 
 .pageIntro {
   background:
-    radial-gradient(circle at 72% 34%, rgba(154, 99, 255, 0.24), transparent 34%),
-    linear-gradient(135deg, #050211, #10072a 52%, #020106);
+    radial-gradient(circle at 72% 34%, rgba(53, 165, 255, 0.26), transparent 34%),
+    linear-gradient(135deg, #010a1a, #041c42 52%, #010307);
 }
 
 .introShell {
@@ -666,8 +846,8 @@ a {
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: 24px;
-  border-top: 1px solid rgba(238, 232, 255, 0.18);
-  border-bottom: 1px solid rgba(238, 232, 255, 0.18);
+  border-top: 1px solid rgba(200, 228, 255, 0.18);
+  border-bottom: 1px solid rgba(200, 228, 255, 0.18);
   padding: 28px 0;
 }
 
@@ -676,10 +856,10 @@ a {
   width: clamp(96px, 14vw, 168px);
   aspect-ratio: 1;
   place-items: center;
-  border: 1px solid rgba(236, 224, 255, 0.34);
+  border: 1px solid rgba(200, 228, 255, 0.34);
   border-radius: 50%;
-  color: rgba(245, 238, 255, 0.88);
-  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.2), rgba(111, 63, 204, 0.24) 38%, rgba(12, 6, 35, 0.9));
+  color: rgba(235, 246, 255, 0.88);
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.2), rgba(53, 165, 255, 0.24) 38%, rgba(2, 10, 35, 0.9));
   font-size: clamp(1.4rem, 3vw, 2.8rem);
   font-weight: 850;
   overflow: hidden;
@@ -689,6 +869,7 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: translateY(-13%);
 }
 
 .introNameBlock h2 {
@@ -698,7 +879,7 @@ a {
 
 .introNameBlock p {
   margin: 0 0 14px;
-  color: rgba(240, 235, 255, 0.7);
+  color: rgba(214, 235, 255, 0.7);
   font-size: 1rem;
   font-weight: 800;
 }
@@ -707,7 +888,7 @@ a {
   display: block;
   max-width: 420px;
   margin: 0;
-  color: rgba(247, 242, 255, 0.9);
+  color: rgba(240, 247, 255, 0.9);
   font-size: clamp(1.05rem, 1.7vw, 1.45rem);
   line-height: 1.8;
 }
@@ -720,19 +901,19 @@ a {
 .introContent article {
   display: grid;
   gap: 14px;
-  border-left: 1px solid rgba(221, 203, 255, 0.28);
+  border-left: 1px solid rgba(160, 210, 255, 0.3);
   padding: 4px 0 4px 22px;
 }
 
 .introContent span {
-  color: rgba(219, 202, 255, 0.66);
+  color: rgba(160, 210, 255, 0.7);
   font-size: 0.82rem;
   font-weight: 850;
 }
 
 .introContent p {
   margin: 0;
-  color: rgba(242, 238, 255, 0.72);
+  color: rgba(235, 244, 255, 0.74);
   font-size: clamp(0.96rem, 1.25vw, 1.08rem);
   line-height: 2;
 }
@@ -754,13 +935,13 @@ a {
 }
 
 .introContact span {
-  color: rgba(219, 202, 255, 0.62);
+  color: rgba(160, 210, 255, 0.66);
   font-size: 0.78rem;
   font-weight: 850;
 }
 
 .introContact strong {
-  color: rgba(247, 242, 255, 0.9);
+  color: rgba(242, 249, 255, 0.9);
   font-size: clamp(0.95rem, 1.4vw, 1.18rem);
   word-break: break-word;
 }
@@ -783,7 +964,7 @@ a {
 
 .pageSkills {
   background:
-    radial-gradient(circle at 78% 24%, rgba(85, 214, 223, 0.24), transparent 34%),
+    radial-gradient(circle at 78% 24%, rgba(53, 199, 216, 0.24), transparent 34%),
     linear-gradient(135deg, #011015, #062638 58%, #010608);
 }
 
@@ -876,8 +1057,8 @@ a {
 
 .pageProjects {
   background:
-    radial-gradient(circle at 72% 34%, rgba(206, 176, 92, 0.22), transparent 35%),
-    linear-gradient(135deg, #120e04, #211806 52%, #050301);
+    radial-gradient(circle at 72% 34%, rgba(134, 84, 215, 0.28), transparent 35%),
+    linear-gradient(135deg, #0b0518, #1c1038 52%, #030107);
 }
 
 .projectShell {
@@ -897,14 +1078,14 @@ a {
   grid-template-columns: minmax(110px, 0.22fr) 0.34fr 1fr;
   align-items: center;
   gap: 20px;
-  border-top: 1px solid rgba(255, 241, 194, 0.16);
+  border-top: 1px solid rgba(196, 168, 255, 0.16);
   padding: 20px 0;
 }
 
 .projectList span,
 .timeline span,
 .contactChannel span {
-  color: rgba(255, 232, 166, 0.64);
+  color: rgba(206, 180, 255, 0.7);
   font-size: 0.8rem;
   font-weight: 800;
 }
@@ -912,14 +1093,14 @@ a {
 .projectList strong,
 .timeline strong,
 .contactChannel strong {
-  color: rgba(255, 248, 229, 0.88);
+  color: rgba(245, 238, 255, 0.9);
   font-size: clamp(1.1rem, 2vw, 1.7rem);
 }
 
 .projectList p,
 .timeline p {
   margin: 0;
-  color: rgba(255, 246, 225, 0.58);
+  color: rgba(232, 220, 255, 0.62);
   line-height: 1.8;
 }
 
@@ -928,11 +1109,11 @@ a {
   min-height: 520px;
   grid-template-rows: auto auto auto auto auto auto 1fr;
   gap: 16px;
-  border: 1px solid rgba(255, 241, 194, 0.16);
+  border: 1px solid rgba(196, 168, 255, 0.18);
   border-radius: 8px;
   padding: 18px;
   background:
-    radial-gradient(circle at 28% 18%, rgba(255, 225, 152, 0.09), transparent 34%),
+    radial-gradient(circle at 28% 18%, rgba(160, 120, 255, 0.12), transparent 34%),
     rgba(255, 255, 255, 0.035);
 }
 
@@ -940,18 +1121,25 @@ a {
   display: grid;
   aspect-ratio: 16 / 9;
   place-items: center;
-  border: 1px solid rgba(255, 241, 194, 0.12);
+  border: 1px solid rgba(196, 168, 255, 0.14);
   border-radius: 8px;
-  color: rgba(255, 241, 194, 0.68);
+  color: rgba(214, 190, 255, 0.72);
   background:
-    radial-gradient(circle at 50% 40%, rgba(206, 176, 92, 0.34), transparent 34%),
+    radial-gradient(circle at 50% 40%, rgba(134, 84, 215, 0.36), transparent 34%),
     rgba(255, 255, 255, 0.04);
   font-weight: 850;
+  overflow: hidden;
+}
+
+.projectMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .projectCard h2 {
   margin: 0;
-  color: rgba(255, 248, 229, 0.94);
+  color: rgba(245, 238, 255, 0.94);
   font-size: clamp(1.2rem, 1.8vw, 1.6rem);
 }
 
@@ -959,7 +1147,7 @@ a {
 .projectRole p,
 .projectResult p {
   margin: 0;
-  color: rgba(255, 246, 225, 0.58);
+  color: rgba(232, 220, 255, 0.62);
   font-size: 0.9rem;
   line-height: 1.75;
 }
@@ -974,7 +1162,7 @@ a {
 .projectStack > span,
 .projectRole > span,
 .projectResult > span {
-  color: rgba(255, 232, 166, 0.66);
+  color: rgba(206, 180, 255, 0.72);
   font-size: 0.78rem;
   font-weight: 850;
 }
@@ -986,10 +1174,10 @@ a {
 }
 
 .projectStack em {
-  border: 1px solid rgba(255, 241, 194, 0.14);
+  border: 1px solid rgba(196, 168, 255, 0.16);
   border-radius: 999px;
   padding: 6px 9px;
-  color: rgba(255, 248, 229, 0.72);
+  color: rgba(240, 231, 255, 0.75);
   background: rgba(255, 255, 255, 0.035);
   font-size: 0.75rem;
   font-style: normal;
@@ -1003,10 +1191,10 @@ a {
 }
 
 .projectLinks a {
-  border: 1px solid rgba(255, 241, 194, 0.18);
+  border: 1px solid rgba(196, 168, 255, 0.2);
   border-radius: 999px;
   padding: 8px 12px;
-  color: rgba(255, 248, 229, 0.82);
+  color: rgba(240, 232, 255, 0.85);
   background: rgba(255, 255, 255, 0.04);
   font-size: 0.8rem;
   font-weight: 800;
@@ -1014,7 +1202,7 @@ a {
 
 .pageWork {
   background:
-    radial-gradient(circle at 76% 30%, rgba(206, 176, 92, 0.24), transparent 36%),
+    radial-gradient(circle at 76% 30%, rgba(201, 159, 72, 0.26), transparent 36%),
     linear-gradient(135deg, #100c04, #241706 54%, #050301);
 }
 
@@ -1137,7 +1325,7 @@ a {
 
 .pageHobby {
   background:
-    radial-gradient(circle at 72% 30%, rgba(225, 90, 56, 0.2), transparent 34%),
+    radial-gradient(circle at 72% 30%, rgba(233, 87, 34, 0.24), transparent 34%),
     linear-gradient(135deg, #120403, #2a0806 58%, #040101);
 }
 
@@ -1151,6 +1339,71 @@ a {
   max-width: 720px;
   flex-wrap: wrap;
   gap: 14px;
+}
+
+.resourceGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  max-width: 960px;
+  margin-bottom: 24px;
+}
+
+.resourceBlock {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  border: 1px solid rgba(255, 208, 138, 0.16);
+  border-radius: 8px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.resourceBlock h2 {
+  margin: 0;
+  color: rgba(255, 240, 220, 0.92);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.resourceList {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resourceList li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid rgba(255, 208, 138, 0.12);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 225, 200, 0.68);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.resourceList strong {
+  color: rgba(255, 240, 220, 0.94);
+  font-size: 0.92rem;
+}
+
+.resourceList a {
+  justify-self: start;
+  color: #ffd08a;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.resourceList span {
+  color: rgba(255, 225, 200, 0.58);
 }
 
 .pageContact {
@@ -1284,6 +1537,10 @@ a {
   }
 
   .skillGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .resourceGrid {
     grid-template-columns: 1fr;
   }
 

@@ -8,13 +8,14 @@
     <meta name="description" content="张响的个人网站首页。" />
     <link rel="icon" type="image/png" href="/appicon.png" />
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/universe-scene.css" />
   </head>
   <body>
     <main id="top">
       <section class="heroSection" aria-label="动态星系首页">
-        <canvas id="galaxyHero" class="galaxyHeroCanvas" aria-hidden="true"></canvas>
-        <div class="heroDepthLayer" aria-hidden="true"></div>
-        <div class="heroScanline" aria-hidden="true"></div>
+        <canvas id="stage" aria-label="AI 平台全息星图：可拖拽旋转、滚轮缩放"></canvas>
+        <div id="labels" class="au-labels" aria-hidden="true"></div>
+        <div class="au-vignette" aria-hidden="true"></div>
         <div class="heroTitle" aria-label="张响星系档案">
           <span class="heroEyebrow">Explorer Profile</span>
           <h1>ZHANG XIANG</h1>
@@ -25,48 +26,11 @@
               <dd>AX-2026-001</dd>
             </div>
             <div>
-              <dt>所属星系</dt>
-              <dd>艾瑞迪亚星系</dd>
-            </div>
-            <div>
               <dt>探索等级</dt>
               <dd>Lv.7</dd>
             </div>
           </dl>
         </div>
-        <nav class="systemPanel" aria-label="星系导航">
-          <span class="panelKicker">System Database</span>
-          <a href="#planet-1" data-planet-jump="planet-1">
-            <span class="planetIcon planetIconLava" aria-hidden="true"></span>
-            <strong>个人爱好</strong>
-            <small>Personal Interests</small>
-          </a>
-          <a href="#planet-2" data-planet-jump="planet-2">
-            <span class="planetIcon planetIconOcean" aria-hidden="true"></span>
-            <strong>教育背景</strong>
-            <small>Education Background</small>
-          </a>
-          <a href="#planet-3" data-planet-jump="planet-3">
-            <span class="planetIcon planetIconPurpleIce" aria-hidden="true"></span>
-            <strong>项目经历</strong>
-            <small>Project Experience</small>
-          </a>
-          <a href="#planet-4" data-planet-jump="planet-4">
-            <span class="planetIcon planetIconGiant" aria-hidden="true"></span>
-            <strong>工作经历</strong>
-            <small>Work Experience</small>
-          </a>
-          <a href="#planet-5" data-planet-jump="planet-5">
-            <span class="planetIcon planetIconSilverRing" aria-hidden="true"></span>
-            <strong>掌握技能</strong>
-            <small>Skills Matrix</small>
-          </a>
-          <a href="#planet-6" data-planet-jump="planet-6">
-            <span class="planetIcon planetIconAurora" aria-hidden="true"></span>
-            <strong>个人介绍</strong>
-            <small>About Me</small>
-          </a>
-        </nav>
         <aside class="statusPanel" aria-label="星系状态">
           <span class="panelKicker">System Status</span>
           <dl>
@@ -76,7 +40,7 @@
             </div>
             <div>
               <dt>行星数量</dt>
-              <dd>6 颗</dd>
+              <dd>5 颗</dd>
             </div>
             <div>
               <dt>星系完整度</dt>
@@ -89,71 +53,105 @@
           </dl>
         </aside>
         <p class="missionTagline">探索未知 · 记录成长 · 超越自我</p>
+        <div class="au-tip" id="au-tip" role="tooltip">
+          <b class="au-tip__name"></b>
+          <span class="au-tip__meta"></span>
+        </div>
+        <aside id="au-detail" hidden></aside>
+        <ul id="au-log" hidden></ul>
+        <b id="au-log-count" hidden>0</b>
+        <div class="au-boot" id="au-boot">
+          <div class="au-boot__orbit" aria-hidden="true">
+            <i></i><i></i><i></i>
+            <span></span>
+          </div>
+          <h2>AI UNIVERSE</h2>
+          <p>INITIALIZING HOLOGRAPHIC GALAXY</p>
+          <div class="au-boot__bar"><i></i></div>
+          <em id="au-boot-status">正在构建星图 · 生成星球表面纹理…</em>
+        </div>
       </section>
-      <section class="planetPage pageHobby" id="planet-1" aria-label="个人爱好界面">
+      <section class="planetPage pageLogin" id="login" aria-label="登录界面">
+        <a class="pageBack" href="#top">返回星系</a>
+        <div class="pageShell loginShell">
+          <header class="pageHeader" id="login-header">
+            <span>CORE ACCESS</span>
+            <h1>管理员登录</h1>
+          </header>
+          <form class="loginForm" id="login-form" novalidate>
+            <label class="loginField">
+              <span>账号</span>
+              <input type="text" name="email" autocomplete="username" placeholder="请输入管理员账号" required />
+            </label>
+            <label class="loginField">
+              <span>密码</span>
+              <input type="password" name="password" autocomplete="current-password" placeholder="请输入密码" required />
+            </label>
+            <p class="loginMessage" id="login-message" role="status" aria-live="polite"></p>
+            <button type="submit" class="loginSubmit">登录</button>
+          </form>
+          <div class="uploadPanel" id="upload-panel" hidden>
+            <header class="pageHeader">
+              <span>RESOURCE UPLOAD</span>
+              <h1>资源上传</h1>
+            </header>
+            <form class="loginForm appForm" id="link-form" novalidate>
+              <label class="loginField">
+                <span>链接名称</span>
+                <input type="text" name="linkName" placeholder="请输入链接名称" required />
+              </label>
+              <label class="loginField">
+                <span>链接地址</span>
+                <input type="url" name="linkUrl" placeholder="https://example.com" required />
+              </label>
+              <p class="loginMessage" id="link-message" role="status" aria-live="polite"></p>
+              <button type="submit" class="loginSubmit">上传链接</button>
+            </form>
+            <ul class="appList" id="link-list"></ul>
+            <form class="loginForm appForm" id="app-form" novalidate>
+              <label class="loginField">
+                <span>App 名称</span>
+                <input type="text" name="appName" placeholder="请输入 App 名称" required />
+              </label>
+              <label class="loginField">
+                <span>安装包</span>
+                <input type="file" name="installer" required />
+              </label>
+              <p class="loginMessage" id="app-message" role="status" aria-live="polite"></p>
+              <button type="submit" class="loginSubmit">上传安装包</button>
+            </form>
+            <ul class="appList" id="app-list"></ul>
+          </div>
+        </div>
+      </section>
+      <section class="planetPage pageHobby" id="planet-1" aria-label="我的资源界面">
         <a class="pageBack" href="#top">返回星系</a>
         <div class="pageShell hobbyShell">
           <header class="pageHeader">
             <span>01 / Lava Planet</span>
-            <h1>个人爱好</h1>
+            <h1>我的资源</h1>
           </header>
-          <div class="hobbyMap">
-            <span>摄影</span>
-            <span>旅行</span>
-            <span>音乐</span>
-            <span>运动</span>
-            <span>阅读</span>
+          <div class="resourceGrid">
+            <section class="resourceBlock">
+              <h2>链接</h2>
+              <ul class="resourceList" id="resource-links">
+                <li>正在加载…</li>
+              </ul>
+            </section>
+            <section class="resourceBlock">
+              <h2>App</h2>
+              <ul class="resourceList" id="resource-apps">
+                <li>正在加载…</li>
+              </ul>
+            </section>
           </div>
-          <p class="pageLead">兴趣内容先做成星图节点，后续可以替换成真实爱好和故事。</p>
-        </div>
-      </section>
-      <section class="planetPage pageEducation" id="planet-2" aria-label="教育背景界面">
-        <a class="pageBack" href="#top">返回星系</a>
-        <div class="pageShell educationShell">
-          <header class="pageHeader">
-            <span>02 / Ocean Planet</span>
-            <h1>教育背景</h1>
-          </header>
-          <div class="timeline educationTimeline" aria-label="教育经历时间轴">
-            <article class="educationStep">
-              <span>2022.09 - 2026.07</span>
-              <strong>昆明理工大学</strong>
-              <p>通信工程 221 班（卓越），2026 年 7 月 1 日毕业。大学阶段进入软件开发与人工智能应用方向，逐步形成全栈开发和 AI Agent 方向的技术兴趣。</p>
-            </article>
-            <article class="educationStep">
-              <span>2019.09 - 2022.06</span>
-              <strong>富源县胜境中学</strong>
-              <p>高中理（七）班，完成高中课程学习，为大学专业学习打下基础。</p>
-            </article>
-            <article class="educationStep">
-              <span>2018.09 - 2019.06</span>
-              <strong>富源县第三中学</strong>
-              <p>初三阶段，初中 343 班，在富源县第三中学完成中考前学习。</p>
-            </article>
-            <article class="educationStep">
-              <span>2016.09 - 2018.06</span>
-              <strong>富村镇第一中学</strong>
-              <p>初一至初二阶段，初中 343 班，在富村镇第一中学学习。</p>
-            </article>
-            <article class="educationStep">
-              <span>2012.09 - 2016.06</span>
-              <strong>托田小学</strong>
-              <p>小学三年级至六年级阶段。</p>
-            </article>
-            <article class="educationStep">
-              <span>2010.09 - 2012.06</span>
-              <strong>明德小学（昆明）</strong>
-              <p>小学一年级至二年级阶段。</p>
-            </article>
-          </div>
-          <div class="pageVisual educationVisual" aria-hidden="true"></div>
         </div>
       </section>
       <section class="planetPage pageProjects" id="planet-3" aria-label="项目经历界面">
         <a class="pageBack" href="#top">返回星系</a>
         <div class="pageShell projectShell">
           <header class="pageHeader">
-            <span>03 / Purple Ice Planet</span>
+            <span>02 / Purple Ice Planet</span>
             <h1>项目经历</h1>
           </header>
           <div class="projectList">
@@ -239,7 +237,7 @@
         <a class="pageBack" href="#top">返回星系</a>
         <div class="pageShell workShell">
           <header class="pageHeader">
-            <span>04 / Gas Giant</span>
+            <span>03 / Gas Giant</span>
             <h1>工作经历</h1>
           </header>
           <div class="workTimeline" aria-label="工作经历时间轴">
@@ -261,7 +259,7 @@
         <a class="pageBack" href="#top">返回星系</a>
         <div class="pageShell skillShell">
           <header class="pageHeader">
-            <span>05 / Silver Ring Planet</span>
+            <span>04 / Silver Ring Planet</span>
             <h1>掌握技能</h1>
           </header>
           <div class="skillGrid">
@@ -333,12 +331,12 @@
         <a class="pageBack" href="#top">返回星系</a>
         <div class="pageShell introShell">
           <header class="pageHeader">
-            <span>06 / Aurora Planet</span>
+            <span>05 / Aurora Planet</span>
             <h1>个人介绍</h1>
           </header>
           <section class="introIdentity" aria-label="身份信息">
             <div class="avatarPlaceholder">
-              <img src="/assets/avatar.jpg" alt="张响头像" />
+              <img src="/assets/avatar.png" alt="张响头像" />
             </div>
             <div class="introNameBlock">
               <h2>张响</h2>
@@ -384,6 +382,32 @@
       </section>
     </main>
 
+    <script src="./vendor/three.bundle.js"></script>
+    <script src="./vendor/gsap.min.js"></script>
+    <script src="./data/universe-data.js"></script>
+    <script src="./src/utils.js"></script>
+    <script src="./src/textures.js"></script>
+    <script src="./src/camera-controller.js"></script>
+    <script src="./src/scene.js"></script>
+    <script src="./src/starfield.js"></script>
+    <script src="./src/galaxy-background.js"></script>
+    <script src="./src/hologram-floor.js"></script>
+    <script src="./src/orbital-ring.js"></script>
+    <script src="./src/energy-core.js"></script>
+    <script src="./src/model-planet.js"></script>
+    <script src="./src/agent-station.js"></script>
+    <script src="./src/tool-satellite.js"></script>
+    <script src="./src/data-flow.js"></script>
+    <script src="./src/raycaster-manager.js"></script>
+    <script src="./src/focus-controller.js"></script>
+    <script src="./src/selection-marker.js"></script>
+    <script src="./src/labels.js"></script>
+    <script src="./src/simulation.js"></script>
+    <script src="./src/metrics-panel.js"></script>
+    <script src="./src/node-detail-panel.js"></script>
+    <script src="./src/realtime-event-log.js"></script>
+    <script src="./src/hud.js"></script>
+    <script src="./src/main.js"></script>
     <script type="module" src="/app.js"></script>
   </body>
 </html>

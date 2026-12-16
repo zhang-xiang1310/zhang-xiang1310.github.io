@@ -13,7 +13,7 @@ Open `http://localhost:3000`.
 
 Default admin account:
 
-- Email: `1403608175@qq.com`
+- Account: `15887489585`
 - Password: `zhangxiang1310`
 
 ## Vercel Setup
@@ -24,7 +24,7 @@ Default admin account:
 4. Set these environment variables in Vercel:
 
 ```bash
-SITE_ADMIN_EMAIL=1403608175@qq.com
+SITE_ADMIN_EMAIL=15887489585
 SITE_ADMIN_PASSWORD=zhangxiang1310
 SESSION_SECRET=replace-with-a-long-random-secret
 ```
