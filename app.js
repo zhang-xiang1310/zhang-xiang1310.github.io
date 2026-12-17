@@ -227,11 +227,6 @@ async function loadSiteAssets() {
     img.alt = "";
     media.replaceChildren(img);
   });
-
-  const icon = document.querySelector('link[rel="icon"]');
-  if (assets.mark?.url && icon) {
-    icon.href = assets.mark.url;
-  }
 }
 
 function initLogin() {
