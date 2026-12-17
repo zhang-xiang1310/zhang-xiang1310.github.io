@@ -5,7 +5,6 @@ import { readBody, sendJson } from "../../lib/http.js";
 import {
   getAppUploadConfig,
   isAllowedInstaller,
-  MAX_APP_BYTES,
   parseBlobAppPathname
 } from "../../lib/apps.js";
 
@@ -64,14 +63,12 @@ export default async function handler(req, res) {
 
         const token = await issueSignedToken({
           pathname,
-          operations: ["put"],
-          maximumSizeInBytes: MAX_APP_BYTES
+          operations: ["put"]
         });
 
         return {
           token,
           urlOptions: {
-            maximumSizeInBytes: MAX_APP_BYTES,
             allowOverwrite: false,
             addRandomSuffix: false
           }

@@ -5,7 +5,6 @@ import {
   getAppUploadConfig,
   getApps,
   isAllowedInstaller,
-  MAX_APP_BYTES,
   saveApp,
   saveUploadedBlobApp
 } from "../lib/apps.js";
@@ -120,21 +119,10 @@ export default async function handler(req, res) {
     return;
   }
 
-  const contentLength = Number(req.headers["content-length"] || 0);
-  if (contentLength > MAX_APP_BYTES) {
-    sendJson(res, 413, { ok: false, message: "安装包超过 200MB 限制。" });
-    return;
-  }
-
   const buffer = await readBody(req);
 
   if (!buffer.length) {
     sendJson(res, 400, { ok: false, message: "Missing file." });
-    return;
-  }
-
-  if (buffer.length > MAX_APP_BYTES) {
-    sendJson(res, 413, { ok: false, message: "安装包超过 200MB 限制。" });
     return;
   }
 
