@@ -1,4 +1,5 @@
-import { handleUpload } from "@vercel/blob/client";
+import { handleUploadPresigned } from "@vercel/blob/client";
+import { issueSignedToken } from "@vercel/blob";
 import { readSession } from "../../lib/auth.js";
 import { readBody, sendJson } from "../../lib/http.js";
 import {
@@ -26,7 +27,7 @@ export default async function handler(req, res) {
   if (!uploadConfig.direct) {
     sendJson(res, 400, {
       ok: false,
-      message: "未配置 Vercel Blob 上传凭证（BLOB_READ_WRITE_TOKEN）。"
+      message: "未配置 Vercel Blob 存储。"
     });
     return;
   }
@@ -41,16 +42,18 @@ export default async function handler(req, res) {
     return;
   }
 
-  if (body?.type !== "blob.generate-client-token") {
+  if (body?.type !== "blob.generate-presigned-url") {
     sendJson(res, 400, { ok: false, message: "Invalid upload event." });
     return;
   }
 
   try {
-    const result = await handleUpload({
+    const result = await handleUploadPresigned({
       request: req,
       body,
-      onBeforeGenerateToken: async (pathname) => {
+      // 只处理生成预签名 URL，不使用回调分支，这里不需要真实的 webhook 公钥
+      webhookPublicKey: process.env.BLOB_WEBHOOK_PUBLIC_KEY || "unused",
+      getSignedToken: async (pathname) => {
         const parsed = parseBlobAppPathname(pathname);
 
         if (!parsed || !isAllowedInstaller(parsed.storedFileName)) {
@@ -59,10 +62,19 @@ export default async function handler(req, res) {
           );
         }
 
-        return {
-          addRandomSuffix: false,
-          allowOverwrite: false,
+        const token = await issueSignedToken({
+          pathname,
+          operations: ["put"],
           maximumSizeInBytes: MAX_APP_BYTES
+        });
+
+        return {
+          token,
+          urlOptions: {
+            maximumSizeInBytes: MAX_APP_BYTES,
+            allowOverwrite: false,
+            addRandomSuffix: false
+          }
         };
       }
     });

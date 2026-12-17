@@ -1,4 +1,4 @@
-import { upload } from "./vendor/vercel-blob-client.bundle.js";
+import { uploadPresigned } from "./vendor/vercel-blob-client.bundle.js";
 
 const hero = document.querySelector(".heroSection");
 const planetPages = Array.from(document.querySelectorAll(".planetPage"));
@@ -460,7 +460,7 @@ function initLogin() {
 
       if (uploadConfig.direct) {
         const pathname = `${uploadConfig.prefix}/apps/${crypto.randomUUID()}/${sanitizeFileName(file.name)}`;
-        const blob = await upload(pathname, file, {
+        const blob = await uploadPresigned(pathname, file, {
           access: "public",
           handleUploadUrl: "/api/apps/upload",
           contentType: file.type || undefined,
