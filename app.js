@@ -1,3 +1,5 @@
+import { upload } from "./vendor/vercel-blob-client.bundle.js";
+
 const hero = document.querySelector(".heroSection");
 const planetPages = Array.from(document.querySelectorAll(".planetPage"));
 const planetJumpLinks = Array.from(document.querySelectorAll("[data-planet-jump]"));
@@ -10,13 +12,27 @@ function formatSize(bytes) {
   return size + " B";
 }
 
+function sanitizeFileName(name) {
+  const cleaned = String(name || "")
+    .normalize("NFKD")
+    .replace(/[^\w.-]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 80);
+
+  return cleaned || "installer";
+}
+
 async function fetchApps() {
   const response = await fetch("/api/apps");
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     throw new Error(data.message || "加载应用列表失败");
   }
-  return data.apps || [];
+  return {
+    apps: data.apps || [],
+    upload: data.upload || null
+  };
 }
 
 async function fetchLinks() {
@@ -118,7 +134,8 @@ async function loadPlanetResources() {
 
   if (appList) {
     try {
-      renderApps(appList, await fetchApps());
+      const { apps } = await fetchApps();
+      renderApps(appList, apps);
     } catch (error) {
       appList.textContent = error.message || "加载应用列表失败";
     }
@@ -234,11 +251,15 @@ function initLogin() {
   const linkSubmit = linkForm?.querySelector('button[type="submit"]');
   const linkList = document.getElementById("link-list");
 
+  let appUploadConfig = null;
+
   async function loadApps() {
     if (!appList) return;
 
     try {
-      renderApps(appList, await fetchApps(), { withMapping: true, allowDelete: true });
+      const { apps, upload: uploadConfig } = await fetchApps();
+      appUploadConfig = uploadConfig;
+      renderApps(appList, apps, { withMapping: true, allowDelete: true });
     } catch (error) {
       appList.textContent = error.message || "加载应用列表失败";
     }
@@ -427,14 +448,44 @@ function initLogin() {
     appMessage.classList.remove("is-error");
 
     try {
-      const response = await fetch(
-        `/api/apps?name=${encodeURIComponent(appName)}&fileName=${encodeURIComponent(file.name)}`,
-        {
+      let uploadConfig = appUploadConfig;
+
+      if (!uploadConfig) {
+        const result = await fetchApps();
+        uploadConfig = result.upload;
+        appUploadConfig = uploadConfig;
+      }
+
+      let response;
+
+      if (uploadConfig.direct) {
+        const pathname = `${uploadConfig.prefix}/apps/${crypto.randomUUID()}/${sanitizeFileName(file.name)}`;
+        const blob = await upload(pathname, file, {
+          access: "public",
+          handleUploadUrl: "/api/apps/upload",
+          contentType: file.type || undefined,
+          multipart: file.size > 5 * 1024 * 1024,
+          onUploadProgress: ({ percentage }) => {
+            appMessage.textContent = `正在上传… ${Math.round(percentage)}%`;
+          }
+        });
+
+        response = await fetch("/api/apps", {
           method: "POST",
-          headers: { "Content-Type": file.type || "application/octet-stream" },
-          body: file,
-        }
-      );
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: appName, fileName: file.name, url: blob.url })
+        });
+      } else {
+        response = await fetch(
+          `/api/apps?name=${encodeURIComponent(appName)}&fileName=${encodeURIComponent(file.name)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": file.type || "application/octet-stream" },
+            body: file,
+          }
+        );
+      }
+
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
