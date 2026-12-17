@@ -11,7 +11,7 @@
   const DEG = Math.PI / 180;
 
   class ModelPlanet {
-    constructor(scene, def) {
+    constructor(scene, def, textures) {
       this.def = def;
       this.id = def.id;
       this.color = new THREE.Color(def.color);
@@ -31,7 +31,7 @@
       this.group = new THREE.Group();
       this.group.name = 'planet-' + def.id;
 
-      const tex = AU.TextureFactory.get(def);
+      const tex = textures;
       this.textures = tex;
 
       const geo = new THREE.SphereGeometry(this.size, 56, 40);

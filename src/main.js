@@ -44,10 +44,10 @@
     return found ? found.name : id;
   };
 
-  function buildModels() {
+  function buildModels(textures) {
     return data.models.map((def) => {
       const ring = new AU.OrbitalRing(scene.scene, def.orbit, def.color, { opacity: 0.16, ticks: 84 });
-      const planet = new AU.ModelPlanet(scene.scene, def);
+      const planet = new AU.ModelPlanet(scene.scene, def, textures[def.id]);
       return {
         id: def.id,
         type: 'model',
@@ -440,17 +440,25 @@
     hologram = new AU.HologramFloor(scene.scene, 28);
     core = new AU.EnergyCore(scene.scene);
 
-    bootStatus.textContent = '正在生成模型星球纹理…';
+    const modelTextures = {};
+    for (let i = 0; i < data.models.length; i++) {
+      const def = data.models[i];
+      bootStatus.textContent = '正在生成星球纹理 ' + (i + 1) + '/' + data.models.length + ' · ' + def.name + '…';
+      await nextFrame();
+      modelTextures[def.id] = await AU.TextureFactory.get(def);
+    }
+
+    bootStatus.textContent = '正在构建模型星球…';
     await nextFrame();
 
-    const models = buildModels();
+    const models = buildModels(modelTextures);
     const agents = buildAgents();
     const tools = buildTools();
     nodes = [core.node].concat(models, agents, tools);
     nodeById = {};
     nodes.forEach((n) => { nodeById[n.id] = n; });
 
-    await reloadApps();
+    reloadApps();
 
     bootStatus.textContent = '正在铺设数据链路…';
     await nextFrame();
@@ -628,6 +636,6 @@
     });
   }
 
-  if (document.readyState === 'complete') start();
-  else window.addEventListener('load', start);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();

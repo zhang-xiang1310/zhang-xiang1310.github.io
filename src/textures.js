@@ -63,8 +63,11 @@
     return canvas;
   }
 
+  const CHUNK_ROWS = 32;
+  const yieldToMain = () => new Promise((resolve) => setTimeout(resolve, 0));
+
   /* ---------- 主纹理绘制 ---------- */
-  function paintSurface(def) {
+  async function paintSurface(def) {
     const w = def.texture.size || 1024;
     const h = w / 2;
     const type = def.texture.type;
@@ -75,13 +78,24 @@
     const image = ctx.createImageData(w, h);
     const data = image.data;
 
-    const cityCanvas = makeCanvas(w, h);
-    const cityCtx = cityCanvas.getContext('2d');
-    const cityImage = cityCtx.createImageData(w, h);
-    const cityData = cityImage.data;
     const hasLights = !!def.texture.cityLights;
+    let cityCanvas;
+    let cityCtx;
+    let cityImage = null;
+    let cityData = null;
+    if (hasLights) {
+      cityCanvas = makeCanvas(w, h);
+      cityCtx = cityCanvas.getContext('2d');
+      cityImage = cityCtx.createImageData(w, h);
+      cityData = cityImage.data;
+    } else {
+      // 无城市灯光时用 1×1 黑色贴图占位，省掉整张全尺寸画布的计算
+      cityCanvas = makeCanvas(1, 1);
+      cityCtx = cityCanvas.getContext('2d');
+      cityCtx.fillStyle = '#000';
+      cityCtx.fillRect(0, 0, 1, 1);
+    }
 
-    const rnd = U.mulberry32(seed * 7919 + 13);
     const seedOff = seed * 0.173;
 
     for (let y = 0; y < h; y++) {
@@ -94,9 +108,9 @@
         const dy = sinLat;
         const dz = cosLat * Math.sin(lon);
 
-        const n = fbm3(dx * 2.4 + seedOff, dy * 2.4 - seedOff, dz * 2.4 + seedOff, seed, 4);
-        const n2 = fbm3(dx * 7.5 - seedOff, dy * 7.5 + seedOff, dz * 7.5, seed + 71, 3);
-        const n3 = fbm3(dx * 15 + 3.1, dy * 15, dz * 15 - 2.0, seed + 211, 2);
+        const n = fbm3(dx * 2.4 + seedOff, dy * 2.4 - seedOff, dz * 2.4 + seedOff, seed, 3);
+        const n2 = fbm3(dx * 7.5 - seedOff, dy * 7.5 + seedOff, dz * 7.5, seed + 71, 2);
+        const n3 = fbm3(dx * 15 + 3.1, dy * 15, dz * 15 - 2.0, seed + 211, 1);
 
         let col;
         let land = false;
@@ -163,27 +177,30 @@
         data[i + 3] = 255;
 
         // 城市灯光：仅大陆 + 极稀疏
-        let light = 0;
-        if (hasLights && land) {
-          const cluster = fbm3(dx * 12 + 9.3, dy * 12, dz * 12 - 4.2, seed + 501, 3);
-          if (cluster > 0.62 && hash3(x, y, 7, seed + 123) > 0.962) {
-            light = (hash3(x, y, 11, seed) * 0.75 + 0.25) * clamp01((cluster - 0.62) * 3);
+        if (cityData) {
+          let light = 0;
+          if (land) {
+            const cluster = fbm3(dx * 12 + 9.3, dy * 12, dz * 12 - 4.2, seed + 501, 2);
+            if (cluster > 0.62 && hash3(x, y, 7, seed + 123) > 0.962) {
+              light = (hash3(x, y, 11, seed) * 0.75 + 0.25) * clamp01((cluster - 0.62) * 3);
+            }
           }
+          cityData[i] = 150 * light + 20 * light;
+          cityData[i + 1] = 235 * light;
+          cityData[i + 2] = 255 * light;
+          cityData[i + 3] = 255;
         }
-        cityData[i] = 150 * light + 20 * light;
-        cityData[i + 1] = 235 * light;
-        cityData[i + 2] = 255 * light;
-        cityData[i + 3] = 255;
       }
+      if ((y + 1) % CHUNK_ROWS === 0) await yieldToMain();
     }
 
     ctx.putImageData(image, 0, 0);
-    cityCtx.putImageData(cityImage, 0, 0);
+    if (cityData) cityCtx.putImageData(cityImage, 0, 0);
     return { canvas, cityCanvas };
   }
 
-  function paintClouds(def) {
-    const w = 768, h = 384;
+  async function paintClouds(def) {
+    const w = 384, h = 192;
     const canvas = makeCanvas(w, h);
     const ctx = canvas.getContext('2d');
     const image = ctx.createImageData(w, h);
@@ -196,7 +213,7 @@
       for (let x = 0; x < w; x++) {
         const lon = ((x + 0.5) / w) * Math.PI * 2;
         const dx = cosLat * Math.cos(lon), dy = sinLat, dz = cosLat * Math.sin(lon);
-        const n = fbm3(dx * 3.4 + offset, dy * 6.5, dz * 3.4 - offset, seed, 4);
+        const n = fbm3(dx * 3.4 + offset, dy * 6.5, dz * 3.4 - offset, seed, 3);
         const band = 0.55 + 0.45 * Math.sin(sinLat * 7.1);
         const a = clamp01((n - 0.53) * 3.2) * clamp01((band - 0.35) * 1.6);
         const i = (y * w + x) * 4;
@@ -205,28 +222,39 @@
         data[i + 2] = 255;
         data[i + 3] = a * 210;
       }
+      if ((y + 1) % CHUNK_ROWS === 0) await yieldToMain();
     }
     ctx.putImageData(image, 0, 0);
     return canvas;
   }
 
   const cache = new Map();
+
+  async function buildTexture(def) {
+    // 贴图尺寸减半（512/384），配合分帧生成缩短启动耗时
+    const big = def.texture.size || (def.size >= 2 ? 512 : 384);
+    def.texture.size = big;
+    const surf = await paintSurface(def);
+    const map = U.canvasTexture(surf.canvas);
+    map.wrapS = THREE.RepeatWrapping;
+    const emissiveMap = U.canvasTexture(surf.cityCanvas);
+    return {
+      map,
+      emissiveMap,
+      clouds: def.texture.clouds ? U.canvasTexture(await paintClouds(def)) : null
+    };
+  }
+
   const factory = (AU.TextureFactory = {
     get(def) {
-      if (cache.has(def.id)) return cache.get(def.id);
-      const big = def.texture.size || (def.size >= 2 ? 1024 : 768);
-      def.texture.size = big;
-      const surf = paintSurface(def);
-      const map = U.canvasTexture(surf.canvas);
-      map.wrapS = THREE.RepeatWrapping;
-      const emissiveMap = U.canvasTexture(surf.cityCanvas);
-      const result = {
-        map,
-        emissiveMap,
-        clouds: def.texture.clouds ? U.canvasTexture(paintClouds(def)) : null
-      };
-      cache.set(def.id, result);
-      return result;
+      if (!cache.has(def.id)) {
+        const task = buildTexture(def).catch((error) => {
+          cache.delete(def.id);
+          throw error;
+        });
+        cache.set(def.id, task);
+      }
+      return cache.get(def.id);
     }
   });
 
